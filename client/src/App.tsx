@@ -13,7 +13,18 @@ import { Home } from './components/Home';
 import { Lobby } from './components/Lobby';
 import { Game } from './components/Game';
 import { WesternBackdrop } from './components/WesternBackdrop';
+import {
+  isAmbientEnabled,
+  setAmbientEnabled,
+  WesternAtmosphere,
+} from './components/WesternAtmosphere';
 import { BackgroundModal } from './components/BackgroundModal';
+import {
+  IconClose,
+  IconDust,
+  IconImage,
+  IconShuffle,
+} from './components/WesternIcons';
 import {
   getSavedBgPref,
   pickRandomBackground,
@@ -33,6 +44,15 @@ export default function App() {
 
   const [bgPref, setBgPref] = useState<BgPreference>(() => getSavedBgPref());
   const [showBgModal, setShowBgModal] = useState(false);
+  const [ambientOn, setAmbientOn] = useState<boolean>(() => isAmbientEnabled());
+
+  const handleToggleAmbient = useCallback(() => {
+    setAmbientOn((prev) => {
+      const next = !prev;
+      setAmbientEnabled(next);
+      return next;
+    });
+  }, []);
 
   const playerId = useRef(getPlayerId()).current;
   const initialSession = useRef(getSavedSession()).current;
@@ -177,37 +197,55 @@ export default function App() {
         background={activeBg}
         variant={gameView ? 'game' : 'menu'}
       />
+      <WesternAtmosphere enabled={ambientOn} />
 
       {!gameView && (
         <div className="fixed top-4 left-4 z-30 flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setShowBgModal(true)}
-            className="flex items-center gap-1.5 rounded-full border border-amber-600/50 bg-stone-950/75 backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-amber-200 shadow-lg transition hover:bg-stone-900/90 cursor-pointer"
+            className="btn-leather inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold shadow-lg cursor-pointer"
           >
-            <span>🌵 #{activeBg.num} {activeBg.name}</span>
-            <span className="hidden sm:inline text-stone-400">· 배경 (21)</span>
+            <IconImage className="h-3.5 w-3.5 text-[#e3be76]" />
+            <span>
+              #{activeBg.num} {activeBg.name}
+            </span>
+            <span className="hidden sm:inline text-[#a99071]">· 21종</span>
           </button>
           <button
             type="button"
             onClick={handleRandomBg}
             title="무작위 서부 배경 전환"
-            className="rounded-full border border-amber-600/40 bg-stone-950/75 backdrop-blur-md px-2.5 py-1.5 text-xs text-amber-200 shadow-lg transition hover:bg-stone-900/90 cursor-pointer"
+            className="btn-leather inline-flex items-center justify-center rounded px-2.5 py-1.5 text-xs shadow-lg cursor-pointer"
           >
-            🎲
+            <IconShuffle className="h-3.5 w-3.5 text-[#e3be76]" />
+          </button>
+          <button
+            type="button"
+            onClick={handleToggleAmbient}
+            title={ambientOn ? '먼지 효과 끄기' : '먼지 효과 켜기'}
+            className={`btn-leather inline-flex items-center gap-1 rounded px-2.5 py-1.5 text-xs shadow-lg cursor-pointer ${
+              ambientOn ? 'text-[#e3be76]' : 'text-[#8c7860]'
+            }`}
+          >
+            <IconDust className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">
+              {ambientOn ? '먼지 끄기' : '먼지 켜기'}
+            </span>
           </button>
         </div>
       )}
 
       {errorMsg && (
-        <div className="fixed top-4 right-4 z-50 flex items-center gap-3 rounded-xl border border-rose-500/60 bg-rose-950/95 px-4 py-2.5 text-sm font-medium text-rose-100 shadow-xl">
+        <div className="fixed top-4 right-4 z-50 flex items-center gap-3 rounded-lg border border-[#c85b52] bg-[#541815]/95 px-4 py-2.5 text-sm font-medium text-[#fbe4df] shadow-xl">
           <span>{errorMsg}</span>
           <button
             type="button"
             onClick={() => setErrorMsg(null)}
-            className="text-rose-300 hover:text-white cursor-pointer"
+            className="text-[#e8a49c] hover:text-white cursor-pointer"
+            aria-label="오류 닫기"
           >
-            ✕
+            <IconClose className="h-3.5 w-3.5" />
           </button>
         </div>
       )}
@@ -216,6 +254,8 @@ export default function App() {
         <Game
           view={gameView}
           activeBg={activeBg}
+          ambientOn={ambientOn}
+          onToggleAmbient={handleToggleAmbient}
           onOpenBgModal={() => setShowBgModal(true)}
           onRandomBg={handleRandomBg}
           onDraw={() => socket.emit('draw_cards', handleAck)}

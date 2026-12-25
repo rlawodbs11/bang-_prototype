@@ -9,7 +9,7 @@ export function WesternBackdrop({ background, variant }: WesternBackdropProps) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-stone-950"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#140f0c]"
     >
       <picture>
         <source srcSet={background.webp} type="image/webp" />
@@ -24,13 +24,13 @@ export function WesternBackdrop({ background, variant }: WesternBackdropProps) {
 
       {variant === 'menu' ? (
         <>
-          <div className="absolute inset-0 bg-gradient-to-b from-stone-950/65 via-stone-950/45 to-amber-950/75" />
-          <div className="absolute inset-0 bg-radial from-transparent via-stone-950/20 to-stone-950/75" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#120c08]/62 via-[#120c08]/38 to-[#1c1009]/78" />
+          <div className="absolute inset-0 bg-radial from-transparent via-[#140e0a]/18 to-[#100a07]/76" />
         </>
       ) : (
         <>
-          <div className="absolute inset-0 bg-gradient-to-b from-stone-950/75 via-stone-950/35 to-stone-950/82" />
-          <div className="absolute inset-0 bg-radial from-amber-900/10 via-transparent to-stone-950/75" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#120c08]/60 via-[#120c08]/18 to-[#0e0906]/82" />
+          <div className="absolute inset-0 bg-radial from-transparent via-[#140d08]/22 to-[#0d0805]/80" />
         </>
       )}
     </div>

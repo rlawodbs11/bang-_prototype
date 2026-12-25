@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import type { CharacterId, PublicPlayer } from '@bang/shared';
-import { CARD_META, CHARACTER_META, EQUIP_ICON, ROLE_META } from '../utils/gameHelpers';
+import { CARD_META, CHARACTER_META, ROLE_META } from '../utils/gameHelpers';
 import { Avatar } from './Avatar';
+import {
+  BulletIcon,
+  CardEmblem,
+  IconClose,
+  RoleEmblem,
+} from './WesternIcons';
 
 interface CharacterDetailModalProps {
   player: PublicPlayer;
@@ -19,73 +25,87 @@ export function CharacterDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/78 backdrop-blur-xs p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-amber-500/50 bg-stone-900 p-5 shadow-2xl animate-bang-card-pop"
+        className="w-full max-w-md surface-wood rounded-xl p-5 animate-bang-card-pop"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#7c5c28]/35 pb-3.5 mb-4">
           <div className="flex items-center gap-3">
-            <Avatar nickname={player.nickname} avatar={player.avatar} size="md" />
+            <Avatar
+              nickname={player.nickname}
+              avatar={player.avatar}
+              character={player.character}
+              size="md"
+            />
             <div>
-              <p className="text-xs font-semibold text-stone-400">
+              <p className="text-xs font-semibold text-[#b89f7e]">
                 {player.nickname} {isMe ? '(나)' : ''}
               </p>
-              <h3 className="text-xl font-black text-amber-300 mt-0.5">
-                ★ {charMeta ? charMeta.name : '캐릭터 미배정'}
+              <h3 className="font-serif-kr text-xl font-black text-[#e6c278] mt-0.5">
+                {charMeta ? charMeta.name : '캐릭터 미배정'}
               </h3>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-stone-700 px-2.5 py-1 text-xs text-stone-300 hover:bg-stone-800 cursor-pointer"
+            className="btn-leather inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-semibold cursor-pointer"
           >
-            닫기
+            <IconClose className="h-3.5 w-3.5" />
+            <span>닫기</span>
           </button>
         </div>
 
         {charMeta && (
-          <div className="rounded-xl border border-amber-700/40 bg-amber-950/25 p-3.5 mb-4">
-            <div className="flex items-center justify-between text-xs text-amber-200/80 mb-1.5">
+          <div className="surface-leather rounded-lg p-3.5 mb-4">
+            <div className="flex items-center justify-between text-xs text-[#dfc082] mb-1.5 font-serif-kr">
               <span className="font-bold">특수 능력</span>
-              <span>기본 최대 체력 ♥ {charMeta.hp}</span>
+              <span className="inline-flex items-center gap-1">
+                <span>기본 탄환</span>
+                <BulletIcon filled className="h-3.5 w-2" />
+                <span>{charMeta.hp}</span>
+              </span>
             </div>
-            <p className="text-sm leading-relaxed text-stone-100">
+            <p className="text-sm leading-relaxed text-[#f1e4cb]">
               {charMeta.desc}
             </p>
           </div>
         )}
 
         <div className="grid grid-cols-3 gap-2 text-center mb-4">
-          <div className="rounded-xl border border-stone-800 bg-stone-950/70 p-2">
-            <div className="text-[11px] text-stone-400">현재 체력</div>
-            <div className="text-sm font-bold text-rose-400 mt-0.5">
-              ♥ {player.hp}/{player.maxHp}
+          <div className="rounded-lg border border-[#7c5c28]/35 bg-[#150f0b]/80 p-2">
+            <div className="text-[11px] text-[#a99071]">현재 체력</div>
+            <div className="mt-1 flex items-center justify-center gap-1 text-sm font-bold text-[#e6c278]">
+              <BulletIcon filled className="h-3.5 w-2" />
+              <span>
+                {player.hp}/{player.maxHp}
+              </span>
             </div>
           </div>
-          <div className="rounded-xl border border-stone-800 bg-stone-950/70 p-2">
-            <div className="text-[11px] text-stone-400">무기 사거리</div>
-            <div className="text-sm font-bold text-cyan-300 mt-0.5">
+          <div className="rounded-lg border border-[#7c5c28]/35 bg-[#150f0b]/80 p-2">
+            <div className="text-[11px] text-[#a99071]">무기 사거리</div>
+            <div className="text-sm font-bold text-[#b8d4e8] mt-1">
               {player.weaponRange}
             </div>
           </div>
-          <div className="rounded-xl border border-stone-800 bg-stone-950/70 p-2">
-            <div className="text-[11px] text-stone-400">직업</div>
-            <div className="text-sm font-bold text-amber-200 mt-0.5">
-              {visibleRole ? visibleRole.name : '비공개'}
+          <div className="rounded-lg border border-[#7c5c28]/35 bg-[#150f0b]/80 p-2">
+            <div className="text-[11px] text-[#a99071]">직업</div>
+            <div className="mt-1 inline-flex items-center justify-center gap-1 text-sm font-bold text-[#e6c278]">
+              <RoleEmblem role={player.role} className="h-3.5 w-3.5" />
+              <span>{visibleRole ? visibleRole.name : '비공개'}</span>
             </div>
           </div>
         </div>
 
         <div>
-          <p className="text-xs font-semibold text-stone-400 mb-2">
+          <p className="font-serif-kr text-xs font-bold text-[#c7ae8b] mb-2">
             장착 중인 카드 ({player.equipped.length}장)
           </p>
           {player.equipped.length === 0 ? (
-            <p className="text-xs text-stone-500 rounded-lg border border-stone-800 bg-stone-950/50 p-3">
+            <p className="text-xs text-[#917a5e] rounded-lg border border-[#6e563c]/35 bg-[#150f0b]/60 p-3">
               장착한 카드가 없습니다.
             </p>
           ) : (
@@ -95,12 +115,13 @@ export function CharacterDetailModal({
                 return (
                   <div
                     key={eq.id}
-                    className="rounded-lg border border-stone-800 bg-stone-950/70 px-3 py-2 text-xs"
+                    className="rounded-lg border border-[#4d7594]/45 bg-[#192732]/70 px-3 py-2 text-xs"
                   >
-                    <div className="font-bold text-blue-200">
-                      {EQUIP_ICON[eq.type] ?? ''} {meta.name}
+                    <div className="inline-flex items-center gap-1.5 font-bold text-[#cde0ee]">
+                      <CardEmblem type={eq.type} className="h-3.5 w-3.5" />
+                      <span>{meta.name}</span>
                     </div>
-                    <div className="text-stone-400 mt-0.5">{meta.desc}</div>
+                    <div className="text-[#bcc9d2] mt-0.5">{meta.desc}</div>
                   </div>
                 );
               })}
@@ -143,25 +164,28 @@ export function GuideModal({ activeCharacters, onClose }: GuideModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/78 backdrop-blur-xs p-3 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl border border-amber-500/40 bg-stone-900 shadow-2xl animate-bang-card-pop"
+        className="w-full max-w-2xl max-h-[85vh] flex flex-col surface-wood rounded-xl animate-bang-card-pop"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-stone-800 px-5 py-3.5">
-          <h3 className="text-lg font-black text-amber-300">BANG! 게임 도감</h3>
+        <div className="flex items-center justify-between border-b border-[#7c5c28]/35 px-5 py-3.5">
+          <h3 className="font-serif-kr text-lg font-black text-[#e6c278]">
+            BANG! 서부 수첩 · 도감
+          </h3>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-stone-700 px-2.5 py-1 text-xs text-stone-300 hover:bg-stone-800 cursor-pointer"
+            className="btn-leather inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-semibold cursor-pointer"
           >
-            닫기
+            <IconClose className="h-3.5 w-3.5" />
+            <span>닫기</span>
           </button>
         </div>
 
-        <div className="flex gap-1.5 border-b border-stone-800 px-5 py-2.5">
+        <div className="flex flex-wrap gap-1.5 border-b border-[#7c5c28]/30 px-5 py-2.5">
           {(
             [
               ['CHAR', '캐릭터 16종'],
@@ -173,10 +197,8 @@ export function GuideModal({ activeCharacters, onClose }: GuideModalProps) {
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                tab === key
-                  ? 'bg-amber-600 text-stone-950'
-                  : 'bg-stone-800 text-stone-300 hover:bg-stone-700'
+              className={`rounded px-3 py-1.5 font-serif-kr text-xs font-bold transition cursor-pointer ${
+                tab === key ? 'btn-brass' : 'btn-leather'
               }`}
             >
               {label}
@@ -193,28 +215,29 @@ export function GuideModal({ activeCharacters, onClose }: GuideModalProps) {
                 return (
                   <div
                     key={cid}
-                    className={`rounded-xl border p-3 ${
+                    className={`rounded-lg border p-3 ${
                       inGame
-                        ? 'border-amber-500/60 bg-amber-950/25'
-                        : 'border-stone-800 bg-stone-950/60'
+                        ? 'surface-leather ring-1 ring-[#c89b4b]/60'
+                        : 'border-[#6e563c]/35 bg-[#16100c]/75'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-bold text-sm text-amber-200">
-                        ★ {meta.name}
+                      <span className="font-serif-kr font-bold text-sm text-[#e6c278]">
+                        {meta.name}
                       </span>
                       <div className="flex items-center gap-1.5">
                         {inGame && (
-                          <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                          <span className="rounded-sm border border-[#c89b4b]/50 bg-[#c89b4b]/20 px-1.5 py-px text-[10px] font-bold text-[#f0cf88]">
                             참여 중
                           </span>
                         )}
-                        <span className="text-xs text-rose-400 font-semibold">
-                          ♥ {meta.hp}
+                        <span className="inline-flex items-center gap-1 text-xs text-[#e3be76] font-semibold">
+                          <BulletIcon filled className="h-3 w-2" />
+                          <span>{meta.hp}</span>
                         </span>
                       </div>
                     </div>
-                    <p className="text-xs text-stone-300 leading-relaxed">
+                    <p className="text-xs text-[#d6c5a9] leading-relaxed">
                       {meta.desc}
                     </p>
                   </div>
@@ -230,18 +253,20 @@ export function GuideModal({ activeCharacters, onClose }: GuideModalProps) {
                 return (
                   <div
                     key={type}
-                    className="rounded-xl border border-stone-800 bg-stone-950/60 p-3"
+                    className="rounded-lg border border-[#6e563c]/35 bg-[#16100c]/75 p-3"
                   >
-                    <div className="flex items-center justify-between gap-2 mb-1">
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
                       <span
-                        className={`rounded px-1.5 py-0.5 text-xs font-bold ${meta.badgeColor}`}
+                        className={`inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-xs font-bold font-serif-kr ${meta.badgeColor}`}
                       >
-                        {EQUIP_ICON[type] ? `${EQUIP_ICON[type]} ` : ''}
-                        {meta.name}
+                        <CardEmblem type={type} className="h-3.5 w-3.5" />
+                        <span>{meta.name}</span>
                       </span>
-                      <span className="text-xs text-stone-400">{count}장</span>
+                      <span className="text-xs font-mono text-[#a99071]">
+                        {count}장
+                      </span>
                     </div>
-                    <p className="text-xs text-stone-300 leading-relaxed">
+                    <p className="text-xs text-[#d6c5a9] leading-relaxed">
                       {meta.desc}
                     </p>
                   </div>
@@ -251,9 +276,9 @@ export function GuideModal({ activeCharacters, onClose }: GuideModalProps) {
           )}
 
           {tab === 'RULE' && (
-            <div className="space-y-4 text-xs text-stone-300 leading-relaxed">
+            <div className="space-y-4 text-xs text-[#d6c5a9] leading-relaxed">
               <div>
-                <h4 className="font-bold text-sm text-amber-300 mb-2">
+                <h4 className="font-serif-kr font-bold text-sm text-[#e6c278] mb-2">
                   직업별 승리 조건
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -263,12 +288,13 @@ export function GuideModal({ activeCharacters, onClose }: GuideModalProps) {
                       return (
                         <div
                           key={role}
-                          className="rounded-xl border border-stone-800 bg-stone-950/60 p-3"
+                          className="rounded-lg border border-[#6e563c]/35 bg-[#16100c]/75 p-3"
                         >
                           <span
-                            className={`inline-block rounded border px-1.5 py-0.5 text-[11px] font-bold mb-1 ${r.badgeClass}`}
+                            className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[11px] font-bold mb-1.5 ${r.badgeClass}`}
                           >
-                            {r.name}
+                            <RoleEmblem role={role} className="h-3 w-3" />
+                            <span>{r.name}</span>
                           </span>
                           <p>{r.goal}</p>
                         </div>
@@ -278,21 +304,21 @@ export function GuideModal({ activeCharacters, onClose }: GuideModalProps) {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-stone-800 bg-stone-950/60 p-3.5 space-y-1.5">
-                <h4 className="font-bold text-sm text-amber-300 mb-1">
+              <div className="rounded-lg border border-[#6e563c]/35 bg-[#16100c]/75 p-3.5 space-y-1.5">
+                <h4 className="font-serif-kr font-bold text-sm text-[#e6c278] mb-1">
                   핵심 규칙 요약
                 </h4>
                 <p>
-                  • <strong>턴 순서</strong>: 다이너마이트/감옥 판정 → 카드 뽑기(2장) → 행동 단계(BANG!은 턴당 1회) → 체력 초과분 버리기.
+                  • <strong className="text-[#f0dfc2]">턴 순서</strong>: 다이너마이트/감옥 판정 → 카드 뽑기(2장) → 행동 단계(BANG!은 턴당 1회) → 체력 초과분 버리기.
                 </p>
                 <p>
-                  • <strong>거리 & 사거리</strong>: 살아 있는 플레이어 기준 양옆 원형 최단 거리 + 야생마(+1) / 조준경(-1). 거리가 무기 사거리 이하일 때만 BANG! 공격 가능.
+                  • <strong className="text-[#f0dfc2]">거리 &amp; 사거리</strong>: 살아 있는 플레이어 기준 양옆 원형 최단 거리 + 야생마(+1) / 조준경(-1). 거리가 무기 사거리 이하일 때만 BANG! 공격 가능.
                 </p>
                 <p>
-                  • <strong>BANG! 대응</strong>: 피격자는 20초 이내에 빗나감!을 내거나 피해를 입어야 합니다.
+                  • <strong className="text-[#f0dfc2]">BANG! 대응</strong>: 피격자는 20초 이내에 빗나감!을 내거나 피해를 입어야 합니다.
                 </p>
                 <p>
-                  • <strong>사망 보상/페널티</strong>: 무법자 처치 시 카드 3장 보너스, 보안관이 부관을 처치하면 손패와 장비를 모두 잃습니다.
+                  • <strong className="text-[#f0dfc2]">사망 보상/페널티</strong>: 무법자 처치 시 카드 3장 보너스, 보안관이 부관을 처치하면 손패와 장비를 모두 잃습니다.
                 </p>
               </div>
             </div>
