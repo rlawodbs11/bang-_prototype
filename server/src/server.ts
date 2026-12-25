@@ -24,6 +24,9 @@ const MIME_TYPES: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.json': 'application/json',
   '.woff2': 'font/woff2',
@@ -118,7 +121,9 @@ export async function createGameServer(
           ? 'no-cache'
           : pathname.startsWith('/assets/')
             ? 'public, max-age=31536000, immutable'
-            : 'public, max-age=3600';
+            : pathname.startsWith('/backgrounds/')
+              ? 'public, max-age=86400'
+              : 'public, max-age=3600';
 
       res.writeHead(200, {
         'Content-Type': contentType,

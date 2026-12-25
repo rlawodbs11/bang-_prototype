@@ -11,6 +11,7 @@ import {
   SUIT_SYMBOL,
 } from '../utils/gameHelpers';
 import { isSoundEnabled, playSound, setSoundEnabled } from '../utils/sound';
+import type { WesternBackground } from '../utils/backgrounds';
 import { PlayerSeat, type SeatEffectItem } from './PlayerSeat';
 import { Hand } from './Hand';
 import { CharacterDetailModal, GuideModal } from './InfoModals';
@@ -18,6 +19,9 @@ import { Avatar } from './Avatar';
 
 interface GameProps {
   view: ClientGameView;
+  activeBg: WesternBackground;
+  onOpenBgModal: () => void;
+  onRandomBg: () => void;
   onDraw: () => void;
   onPlayCard: (cardId: string, targetPlayerId?: string) => void;
   onRespond: (cardId: string | null) => void;
@@ -43,6 +47,9 @@ const WINNER_LABELS: Record<NonNullable<ClientGameView['winner']>, string> = {
 
 export function Game({
   view,
+  activeBg,
+  onOpenBgModal,
+  onRandomBg,
   onDraw,
   onPlayCard,
   onRespond,
@@ -427,7 +434,7 @@ export function Game({
     })() : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-stone-950 text-stone-100">
+    <div className="relative z-10 min-h-screen flex flex-col text-stone-100">
       {/* Hit Red Vignette */}
       {showHitVignette && (
         <div className="pointer-events-none fixed inset-0 z-40 animate-bang-vignette shadow-[inset_0_0_95px_32px_rgba(225,29,72,0.6)]" />
@@ -446,7 +453,7 @@ export function Game({
       )}
 
       {/* Top Bar */}
-      <header className="border-b border-stone-800 bg-stone-900/95 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <header className="border-b border-amber-900/40 bg-stone-950/80 backdrop-blur-md px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
           <span className="font-black text-lg sm:text-xl tracking-wider text-amber-400">
             BANG!
@@ -478,6 +485,23 @@ export function Game({
             </strong>{' '}
             · {PHASE_LABELS[view.turnPhase]}
           </span>
+          <button
+            type="button"
+            onClick={onOpenBgModal}
+            title={`배경 변경 (${activeBg.name})`}
+            className="rounded-lg border border-amber-600/45 bg-stone-800/90 px-2 py-1 text-xs font-semibold text-amber-200 hover:bg-stone-700 cursor-pointer"
+          >
+            🖼️ <span className="hidden sm:inline">배경 #{activeBg.num}</span>
+            <span className="sm:hidden">배경</span>
+          </button>
+          <button
+            type="button"
+            onClick={onRandomBg}
+            title="무작위 서부 배경 전환"
+            className="rounded-lg border border-amber-600/35 bg-stone-800/90 px-2 py-1 text-xs text-amber-200 hover:bg-stone-700 cursor-pointer"
+          >
+            🎲
+          </button>
           <button
             type="button"
             onClick={() => setShowGuide(true)}
@@ -512,7 +536,7 @@ export function Game({
 
       {/* Character Ability Quick Strip */}
       {myCharMeta && (
-        <div className="border-b border-stone-800/80 bg-stone-900/50 px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs text-stone-300 flex flex-wrap items-center justify-between gap-2">
+        <div className="border-b border-amber-900/30 bg-stone-950/65 backdrop-blur-sm px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs text-stone-300 flex flex-wrap items-center justify-between gap-2">
           <span>
             <strong className="text-amber-300">★ {myCharMeta.name}:</strong>{' '}
             {myCharMeta.desc}
@@ -526,7 +550,25 @@ export function Game({
         {/* Table + Controls + Hand */}
         <div className="lg:col-span-3 flex flex-col gap-3 sm:gap-4">
           {/* DESKTOP: Circular Table Arena */}
-          <div className="hidden md:block relative h-[490px] lg:h-[520px] rounded-2xl border border-amber-900/40 bg-radial from-amber-950/35 via-stone-900/90 to-stone-950 overflow-hidden shadow-inner">
+          <div className="hidden md:block relative h-[490px] lg:h-[520px] rounded-2xl border-2 border-amber-700/60 ring-1 ring-amber-400/20 bg-stone-950/70 overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
+            <picture className="pointer-events-none absolute inset-0 z-0">
+              <source srcSet={activeBg.webp} type="image/webp" />
+              <img
+                src={activeBg.jpg}
+                alt=""
+                className="h-full w-full object-cover object-center opacity-60 transition-all duration-500"
+              />
+            </picture>
+            <div className="pointer-events-none absolute inset-0 z-0 bg-radial from-stone-950/15 via-stone-950/45 to-stone-950/85" />
+            <div className="pointer-events-none absolute inset-5 z-0 rounded-[999px] border border-dashed border-amber-400/20" />
+            <button
+              type="button"
+              onClick={onOpenBgModal}
+              className="absolute top-3 left-3 z-20 flex items-center gap-1.5 rounded-full border border-amber-600/50 bg-stone-950/80 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-amber-200 hover:bg-stone-900/90 cursor-pointer"
+            >
+              <span>🌵 #{activeBg.num} {activeBg.name}</span>
+              <span className="text-stone-400">· 변경</span>
+            </button>
             {/* Projectile SVG Overlay */}
             {projectiles.length > 0 && (
               <svg
@@ -664,6 +706,28 @@ export function Game({
 
           {/* MOBILE: Compact 2-Column Table + Center Bar + My Status */}
           <div className="md:hidden flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-700/50 bg-stone-950/75 backdrop-blur-md px-3 py-1.5 text-[11px]">
+              <span className="truncate font-semibold text-amber-200">
+                🌵 서부 배경 #{activeBg.num}: {activeBg.name}
+              </span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={onOpenBgModal}
+                  className="rounded border border-amber-600/50 bg-amber-950/50 px-2 py-0.5 text-[11px] font-semibold text-amber-200 cursor-pointer"
+                >
+                  변경 (21종)
+                </button>
+                <button
+                  type="button"
+                  onClick={onRandomBg}
+                  title="무작위 배경"
+                  className="rounded border border-stone-700 bg-stone-800/80 px-1.5 py-0.5 text-[11px] text-amber-200 cursor-pointer"
+                >
+                  🎲
+                </button>
+              </div>
+            </div>
             <div className="grid grid-cols-2 gap-2">
               {opponents.map((player) => {
                 const dist = calculateDistance(view.players, view.myInfo.id, player.id);
@@ -850,7 +914,7 @@ export function Game({
 
           {/* Action Controls */}
           {view.status === 'PLAYING' && (
-            <div className="rounded-xl border border-stone-800 bg-stone-900/80 p-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="rounded-xl border border-amber-900/40 bg-stone-900/82 backdrop-blur-md p-3 flex flex-wrap items-center justify-between gap-2.5">
               <div className="text-xs text-stone-300">
                 {!view.myInfo.isAlive ? (
                   <span className="text-rose-400 font-semibold">
@@ -1007,7 +1071,7 @@ export function Game({
           )}
 
           {/* My Hand */}
-          <div className="rounded-xl border border-stone-800 bg-stone-900/70 p-3">
+          <div className="rounded-xl border border-amber-900/40 bg-stone-900/80 backdrop-blur-md p-3">
             <div className="flex items-center justify-between text-xs text-stone-400 mb-2">
               <span>내 손패 ({view.myInfo.hand.length}장)</span>
               <span>
@@ -1030,7 +1094,7 @@ export function Game({
         </div>
 
         {/* Desktop Logs Sidebar */}
-        <aside className="hidden lg:flex rounded-2xl border border-stone-800 bg-stone-900/80 p-4 flex-col max-h-[760px]">
+        <aside className="hidden lg:flex rounded-2xl border border-amber-900/40 bg-stone-900/82 backdrop-blur-md p-4 flex-col max-h-[760px]">
           <h2 className="text-xs font-bold uppercase tracking-wider text-stone-400 mb-3">
             게임 기록
           </h2>

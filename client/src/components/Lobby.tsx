@@ -55,8 +55,8 @@ export function Lobby({
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-stone-950 via-stone-900 to-amber-950/30">
-      <div className="w-full max-w-lg rounded-2xl border border-amber-700/40 bg-stone-900/90 p-6 sm:p-7 shadow-2xl">
+    <div className="relative z-10 min-h-screen flex items-center justify-center p-4">
+      <div className="w-full max-w-lg rounded-2xl border border-amber-600/45 bg-stone-900/85 backdrop-blur-md p-6 sm:p-7 shadow-2xl">
         <div className="flex items-start justify-between gap-4 mb-6">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">

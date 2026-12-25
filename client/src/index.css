@@ -99,3 +99,8 @@
   background: rgba(120, 113, 108, 0.55);
   border-radius: 9999px;
 }
+
+dialog.bang-dialog::backdrop {
+  background-color: rgba(12, 10, 9, 0.74);
+  backdrop-filter: blur(4px);
+}

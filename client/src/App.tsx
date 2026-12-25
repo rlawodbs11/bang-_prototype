@@ -12,6 +12,15 @@ import {
 import { Home } from './components/Home';
 import { Lobby } from './components/Lobby';
 import { Game } from './components/Game';
+import { WesternBackdrop } from './components/WesternBackdrop';
+import { BackgroundModal } from './components/BackgroundModal';
+import {
+  getSavedBgPref,
+  pickRandomBackground,
+  resolveBackground,
+  saveBgPref,
+  type BgPreference,
+} from './utils/backgrounds';
 
 export default function App() {
   const [connected, setConnected] = useState(socket.connected);
@@ -22,8 +31,25 @@ export default function App() {
   const avatarRef = useRef<string | null>(avatar);
   avatarRef.current = avatar;
 
+  const [bgPref, setBgPref] = useState<BgPreference>(() => getSavedBgPref());
+  const [showBgModal, setShowBgModal] = useState(false);
+
   const playerId = useRef(getPlayerId()).current;
   const initialSession = useRef(getSavedSession()).current;
+
+  const activeRoomId = gameView?.roomId ?? lobby?.roomId;
+  const activeBg = resolveBackground(bgPref, activeRoomId);
+
+  const handleSelectBgPref = useCallback((nextPref: BgPreference) => {
+    setBgPref(nextPref);
+    saveBgPref(nextPref);
+  }, []);
+
+  const handleRandomBg = useCallback(() => {
+    const next = pickRandomBackground(activeBg.id);
+    setBgPref(next.id);
+    saveBgPref(next.id);
+  }, [activeBg.id]);
 
   const showError = useCallback((msg: string) => {
     setErrorMsg(msg);
@@ -147,6 +173,32 @@ export default function App() {
 
   return (
     <>
+      <WesternBackdrop
+        background={activeBg}
+        variant={gameView ? 'game' : 'menu'}
+      />
+
+      {!gameView && (
+        <div className="fixed top-4 left-4 z-30 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setShowBgModal(true)}
+            className="flex items-center gap-1.5 rounded-full border border-amber-600/50 bg-stone-950/75 backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-amber-200 shadow-lg transition hover:bg-stone-900/90 cursor-pointer"
+          >
+            <span>🌵 #{activeBg.num} {activeBg.name}</span>
+            <span className="hidden sm:inline text-stone-400">· 배경 (21)</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleRandomBg}
+            title="무작위 서부 배경 전환"
+            className="rounded-full border border-amber-600/40 bg-stone-950/75 backdrop-blur-md px-2.5 py-1.5 text-xs text-amber-200 shadow-lg transition hover:bg-stone-900/90 cursor-pointer"
+          >
+            🎲
+          </button>
+        </div>
+      )}
+
       {errorMsg && (
         <div className="fixed top-4 right-4 z-50 flex items-center gap-3 rounded-xl border border-rose-500/60 bg-rose-950/95 px-4 py-2.5 text-sm font-medium text-rose-100 shadow-xl">
           <span>{errorMsg}</span>
@@ -163,6 +215,9 @@ export default function App() {
       {gameView ? (
         <Game
           view={gameView}
+          activeBg={activeBg}
+          onOpenBgModal={() => setShowBgModal(true)}
+          onRandomBg={handleRandomBg}
           onDraw={() => socket.emit('draw_cards', handleAck)}
           onPlayCard={(cardId, targetPlayerId) =>
             socket.emit('play_card', { cardId, targetPlayerId }, handleAck)
@@ -201,6 +256,17 @@ export default function App() {
           onError={showError}
           onCreateRoom={handleCreateRoom}
           onJoinRoom={handleJoinRoom}
+        />
+      )}
+
+      {showBgModal && (
+        <BackgroundModal
+          activeBg={activeBg}
+          bgPref={bgPref}
+          hasRoom={Boolean(activeRoomId)}
+          onSelectPref={handleSelectBgPref}
+          onRandom={handleRandomBg}
+          onClose={() => setShowBgModal(false)}
         />
       )}
     </>
